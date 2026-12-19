@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ConvertsBetter · Onboarder In-Call Driver</title>
+  <style>
+    :root {
+      --paper: #f5f3ee;
+      --bar-bg: #fbf9f4;
+      --subbar-bg: #efede6;
+      --surface: #fffdfa;
+      --line: #e3e0d8;
+      --line-strong: #cfcbc1;
+      --ink: #171716;
+      --muted: #5f5c55;
+      --faint: #8a867d;
+      --forest: #2f5a2b;
+      --forest-dark: #21421e;
+      --forest-light: #dcecd5;
+      --forest-light-border: #b6d2aa;
+      --forest-pale: #e7f0df;
+      --brand-amber: #f2b65c;
+      --amber-pale: #fbebd0;
+      --amber-border: #ebd0a3;
+      --amber-ink: #7a4d0b;
+      --danger: #b3261e;
+      --danger-dark: #8c1d18;
+      --danger-pale: #f6dcd8;
+      --active-yellow: #eab308;
+      --active-yellow-bright: #facc15;
+      --active-yellow-halo: rgba(250, 204, 21, 0.42);
+      --active-yellow-header: linear-gradient(90deg, #fef08a 0%, #fef9c3 62%, #fffef5 100%);
+      --active-yellow-body: #fffef8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Geist", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      height: 46px;
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--line);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 27px;
+      height: 27px;
+      border-radius: 7px;
+      background: var(--forest);
+      color: #f7d27a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+    }
+    .brand-domain-muted { color: var(--muted); font-weight: 500; }
+    .crumb-sep { color: var(--line-strong); }
+    .crumb-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crumb-flag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--amber-pale);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .preview-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--forest-pale);
+      color: var(--forest-dark);
+      border: 1px solid var(--forest-light-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .timer-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .timer-btn.running {
+      background: var(--forest-pale);
+      border-color: var(--forest);
+      color: var(--forest-dark);
+    }
+    .kbd-help-wrap { position: relative; }
+    .kbd-help-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kbd-tooltip {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 34px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+    }
+    .kbd-help-wrap:hover .kbd-tooltip,
+    .kbd-help-wrap.open .kbd-tooltip { display: block; }
+
+    /* Client Journey Flowchart Subbar */
+    .flowchart-bar {
+      min-height: 44px;
+      background: var(--subbar-bg);
+      border-bottom: 1px solid var(--line);
+      padding: 6px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .journey-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+    .flow-node {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--forest-light-border);
+      background: var(--forest-light);
+      color: var(--forest-dark);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .flow-node:hover:not(.static-node) {
+      border-color: var(--forest);
+    }
+    .flow-node.is-current-call {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(47, 90, 43, 0.25);
+    }
+    .flow-node.static-node {
+      cursor: default;
+      opacity: 0.88;
+    }
+    .flow-arrow {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    /* Main 2-Column Driver Grid */
+    .driver-layout {
+      min-height: calc(100vh - 90px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 244px;
+      gap: 28px;
+      padding: 18px 26px 28px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) {
+      .driver-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .driver-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-width: 0;
+    }
+
+    /* Screen 1: Pre-Call Check Card */
+    .preflight-card {
+      width: 100%;
+      max-width: 860px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 4px 20px rgba(23, 23, 22, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pf-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pf-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .pf-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .pf-title span {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .stage-seg {
+      display: inline-flex;
+      background: var(--subbar-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .stage-seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .stage-seg button.active {
+      background: var(--forest);
+      color: #fff;
+    }
+
+    /* Jimmy's Pre-Call Intro Tone Box */
+    .pf-intro-box {
+      background: #faf8f2;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--forest);
+      border-radius: 11px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.8px;
+      line-height: 1.52;
+      color: var(--ink);
+    }
+
+    .pf-selectors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .pf-selectors-grid { grid-template-columns: 1fr; }
+    }
+    .pf-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .pf-field select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .pf-flags-box {
+      background: #faf9f5;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pf-flags-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pf-flags-hdr strong { color: var(--ink); }
+    .edit-flags-btn {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .flag-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .flag-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-pale);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+    .flag-pill.danger {
+      background: var(--danger-pale);
+      color: var(--danger);
+      border-color: #e6b3ae;
+    }
+    .flag-pill span {
+      font-weight: 500;
+      opacity: 0.85;
+    }
+    .flags-drawer {
+      display: none;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .flags-drawer.open { display: grid; }
+    @media (max-width: 640px) { .flags-drawer { grid-template-columns: 1fr; } }
+    .flag-chk-lbl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .flag-chk-lbl:hover { background: rgba(0, 0, 0, 0.03); }
+
+    .pf-focus-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 11px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .habit-badge {
+      background: #fef08a;
+      border: 1px solid #facc15;
+      color: #713f12;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pf-start-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .pf-helper {
+      font-size: 12.5px;
+      color: var(--muted);
+      max-width: 440px;
+    }
+    .start-call-btn {
+      background: var(--forest);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(47, 90, 43, 0.25);
+      transition: background 0.14s;
+    }
+    .start-call-btn:hover { background: var(--forest-dark); }
+
+    /* Screen 2: Active Spotlight Driver */
+    .spotlight-shell {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .spotlight-rail {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-undo-home {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-undo-home:hover { background: var(--danger-dark); }
+    .btn-prev {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-prev:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .step-counter {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .rail-segments {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 160px;
+    }
+    .rail-seg {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #dedad0;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .rail-seg.done { background: var(--forest); }
+    .rail-seg.current {
+      background: var(--active-yellow);
+      height: 10px;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.28);
+    }
+
+    .jump-wrap { position: relative; }
+    .btn-jump {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .jump-menu-pop {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 36px;
+      width: 340px;
+      max-height: 420px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      padding: 6px;
+      z-index: 55;
+    }
+    .jump-menu-pop.open { display: block; }
+    .jump-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .jump-item:hover { background: var(--subbar-bg); }
+    .jump-item.active {
+      background: #fef9c3;
+      font-weight: 800;
+    }
+    .jump-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--ink);
+      color: var(--active-yellow-bright);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Glowing Yellow Spotlight Card */
+    .spotlight-card {
+      background: var(--active-yellow-body);
+      border: 2.5px solid var(--active-yellow);
+      border-radius: 16px;
+      box-shadow: 0 0 0 4px var(--active-yellow-halo), 0 10px 28px rgba(23, 23, 22, 0.08);
+      overflow: hidden;
+    }
+    .spotlight-hdr {
+      background: var(--active-yellow-header);
+      border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .spotlight-hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .spotlight-code {
+      background: var(--ink);
+      color: var(--active-yellow-bright);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+    .spotlight-sec-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #713f12;
+      background: rgba(234, 179, 8, 0.2);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .spotlight-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .spotlight-hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .btn-why {
+      background: var(--ink);
+      color: #fff;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-why.off {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-why-lock {
+      background: var(--ink);
+      color: var(--active-yellow-bright);
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      width: 30px;
+      height: 30px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-why-lock.unlocked {
+      background: var(--surface);
+      color: var(--muted);
+      border-color: var(--line-strong);
+    }
+    .btn-next-step {
+      background: var(--forest);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(47, 90, 43, 0.25);
+    }
+    .btn-next-step:hover { background: var(--forest-dark); }
+
+    .spotlight-body {
+      padding: 18px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Conditional Client Watch-Out Banner */
+    .step-context-lm {
+      background: var(--amber-pale);
+      border: 1.5px solid #e5b869;
+      border-left: 5px solid #d97706;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: #451a03;
+    }
+    .step-context-lm.danger {
+      background: var(--danger-pale);
+      border-color: #e29b95;
+      border-left-color: var(--danger);
+      color: #410e0b;
+    }
+    .step-context-lm strong {
+      display: block;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    /* Form Prompt Line */
+    .form-prompt-box {
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--muted);
+      background: #f7f4eb;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 13px;
+      line-height: 1.48;
+    }
+
+    /* Spoken SAY Block */
+    .say-box {
+      background: #fff;
+      border: 1.5px solid #e5dec9;
+      border-left: 4px solid var(--forest);
+      border-radius: 11px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .say-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .say-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--forest);
+      background: var(--forest-pale);
+      border: 1px solid var(--forest-light-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .copy-say-btn {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-say-btn:hover { background: var(--subbar-bg); }
+    .say-text {
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      font-weight: 500;
+      white-space: pre-line;
+    }
+
+    /*Step 0 Points List*/
+    .step0-points {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .step0-points li {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--active-yellow);
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 14.5px;
+      line-height: 1.52;
+      color: var(--ink);
+    }
+
+    /* Black WHY Drawer (Jimmy's Mechanical Reasons) */
+    .why-script-drawer {
+      background: var(--ink);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-left: 4px solid var(--active-yellow-bright);
+    }
+    .why-script-drawer.hidden { display: none; }
+    .why-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--active-yellow-bright);
+    }
+    .why-p {
+      margin: 0;
+      font-size: 14.2px;
+      line-height: 1.56;
+      color: #f3f4f6;
+    }
+    .why-p strong { color: #fef08a; }
+
+    /* Bottom Action Cue */
+    .onyx-single-cue {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      font-size: 12.8px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Screen 3: Call Complete Card */
+    .wrap-complete {
+      width: 100%;
+      max-width: 820px;
+      background: var(--surface);
+      border: 2px solid var(--forest);
+      border-radius: 16px;
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(47, 90, 43, 0.08);
+    }
+    .wc-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .wc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #faf9f5;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .wc-item input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--forest);
+    }
+
+    /* Right Sticky Sidebar: Mini Edward */
+    .mini-edward-col {
+      border-left: 1px solid var(--line);
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+    @media (max-width: 980px) {
+      .mini-edward-col {
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 18px;
+      }
+    }
+    .me-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .me-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--forest-pale);
+      border: 2px solid var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+    }
+    .me-bubble {
+      background: var(--surface);
+      border: 1.5px solid var(--forest);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .me-bubble span { color: var(--forest); }
+    .me-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bare-principles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bp-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s;
+    }
+    .bp-row:hover, .bp-row.active {
+      background: var(--surface);
+      border-color: var(--line);
+    }
+    .bp-row.habit-linked {
+      border-left: 3px solid var(--active-yellow);
+    }
+    .bp-icon {
+      width: 22px;
+      text-align: center;
+      color: var(--forest);
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .verbatim-popover {
+      display: none;
+      position: absolute;
+      right: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 290px;
+      background: var(--ink);
+      color: #fff;
+      border-left: 4px solid var(--active-yellow-bright);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.8px;
+      font-weight: 500;
+      line-height: 1.48;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      z-index: 50;
+    }
+    .bp-row:hover .verbatim-popover,
+    .bp-row.active .verbatim-popover { display: block; }
+    @media (max-width: 980px) {
+      .verbatim-popover {
+        position: static;
+        transform: none;
+        width: 100%;
+        margin-top: 6px;
+      }
+      .bp-row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Header Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand-btn" onclick="goHome()" title="Back to Pre-Call Home">
+        <span class="brand-icon">↗</span>
+        <span>convertsbetter<span class="brand-domain-muted">.com</span></span>
+      </button>
+      <span id="topCrumb" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;"></span>
+    </div>
+    <div class="topbar-right">
+      <span class="preview-pill">👁 In-Call Onboarder Driver</span>
+      <button id="timerBtn" class="timer-btn" style="display:none;" onclick="toggleTimer()">⏸ 00:00 / 25m</button>
+      <div class="kbd-help-wrap" onclick="this.classList.toggle('open')">
+        <button class="kbd-help-pill" aria-label="Keyboard shortcuts">?</button>
+        <div class="kbd-tooltip"><strong>Enter</strong> Start / Next Page &nbsp;·&nbsp; <strong>← →</strong> Prev / Next &nbsp;·&nbsp; <strong>W</strong> Toggle WHY &nbsp;·&nbsp; <strong>J</strong> Jump Page</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Client's Journey 5-Node Flowchart Bar -->
+  <nav class="flowchart-bar" aria-label="Client's Journey">
+    <span class="journey-label">CLIENT'S JOURNEY</span>
+    <button id="fn-1" class="flow-node is-current-call" onclick="switchCallStage(1)">1. Initial Onboarding</button>
+    <span class="flow-arrow">→</span>
+    <button id="fn-2" class="flow-node" onclick="switchCallStage(2)">2. Website Presentation</button>
+    <span class="flow-arrow">→</span>
+    <button id="fn-3" class="flow-node" onclick="switchCallStage(3)">3. Approve &amp; Go Live</button>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node static-node">4. First 30 Days · Maps &amp; Leads</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-node static-node">5. Ongoing · $1 In → $5 Back</span>
+  </nav>
+
+  <!-- Main 2-Column Layout -->
+  <div class="driver-layout">
+    <main id="driverMain" class="driver-main"></main>
+
+    <!-- Right Sidebar: Mini Edward -->
+    <aside class="mini-edward-col">
+      <div class="me-top">
+        <div class="me-avatar">🧑‍💼</div>
+        <div class="me-bubble">“<span>WE</span> make <span>YOU</span> money!”</div>
+      </div>
+      <h3 class="me-name">Mini Edward</h3>
+      <div id="principlesList" class="bare-principles"></div>
+    </aside>
+  </div>
+
+  <script>
+    const PRINCIPLES = [
+      {
+        icon: "☺",
+        label: "Client First",
+        quote: "“You’ve built a real business — my job today is making this effortless for you so your phone rings with higher-profit jobs.”"
+      },
+      {
+        icon: "X→$",
+        label: "Every Ask = X → $",
+        quote: "“Every single detail we verify today has a direct mechanical purpose for Google and AI — zero fluff.”"
+      },
+      {
+        icon: "⛓",
+        label: "Zero Handcuffs",
+        quote: "“Zero lock-in, zero handcuffs — you own 100% of the website, the phone number, and the leads, and if you ever leave we hand the site over.”"
+      },
+      {
+        icon: "🌿",
+        label: "Calm, Zero Hype",
+        quote: "“Zero call-center energy — never rushed, never pitchy, and nothing ever goes live without your explicit approval.”"
+      },
+      {
+        icon: "🛡",
+        label: "Break Nothing",
+        quote: "“We never interrupt a working system — your existing phone number, your booking calendar, and your company email stay 100% untouched.”"
+      },
+      {
+        icon: "⏱",
+        label: "25–30 Min Pace",
+        id: "pace",
+        quote: "“Confirm the main basics together in 25–30 minutes, explain why each item matters for Google and AI, and email their saved form link for the rest.”"
+      },
+      {
+        icon: "👂",
+        label: "Their Words First",
+        habitLinked: true,
+        quote: "“In your own words, what are your Top 3 services that make you the most profit for the least time — and are you comfortable having public-safe price ranges online?”"
+      }
+    ];
+
+    const ONBOARDERS = [
+      {
+        id: "jimmy",
+        label: "👤 Jimmy",
+        habit: "Zero Call-Center Energy & Explicit Price Consent: Confirm core basics in 25–30m, explain WHY each item matters for Google & AI, ask Top-3 profit services in their words, and get a clear verbal YES on public price ranges."
+      },
+      {
+        id: "trainee",
+        label: "👤 New Hire (On-boarder)",
+        habit: "Stay Face-to-Face First (Never Fire GBP at Minute 1): Open with the 5-point roadmap before screen-share, explain the Google/AI WHY on every box, and keep the call to 25–30 minutes."
+      }
+    ];
+
+    const CLIENTS = [
+      { id: "c1", name: "Summit Orthodontics (Dr. Patel)", flags: ["unsigned", "two_gbp", "booking_sep"] },
+      { id: "c2", name: "Harbor Wheel & Auto (Mike Russo)", flags: ["shopify_sep", "cpanel_mail", "old_agency"] },
+      { id: "c3", name: "PureGlow MedSpa (Elena Vance)", flags: ["mismatch", "booking_sep"] },
+      { id: "c4", name: "Oak Ridge Plumbing (Clean Setup)", flags: [] }
+    ];
+
+    const FLAGS = [
+      {
+        id: "unsigned",
+        label: "⚠ Contract Unsigned",
+        targetLabel: "CLOSE",
+        severity: "warn",
+        injections: {
+          "1:CLOSE": {
+            title: "⚠ Contract Unsigned — Remind Inside Portal",
+            body: "If contract numbers match Sales, remind them to click the Agreement tab inside https://clients.convertsbetter.com right after hanging up ($0/month until they approve the site & Go-Live)."
+          },
+          "2:GO / #3": {
+            title: "⚠ Contract Unsigned — Sign Before Launch",
+            body: "Have them sign the Agreement tab inside clients.convertsbetter.com before flipping DNS live."
+          },
+          "3:DAY-1 BILL": {
+            title: "⚠ Verify Signed Agreement",
+            body: "Confirm Agreement pill is green before triggering Day-1 Go-Live activation."
+          }
+        }
+      },
+      {
+        id: "mismatch",
+        label: "🚨 Contract Mismatch — Hold Sign",
+        targetLabel: "CLOSE",
+        severity: "danger",
+        injections: {
+          "1:STEP 0": {
+            title: "🚨 Contract Terms Mismatch — Tell Client NOT to Sign Old Draft",
+            body: "“Don’t sign that old draft agreement in your portal — we honor the exact terms agreed on your call, and I’m flagging Jimmy right after this to send a corrected version.”"
+          },
+          "1:CLOSE": {
+            title: "🚨 Flag Jimmy Immediately Post-Call",
+            body: "Tell the client NOT to sign the mismatched agreement and message Jimmy immediately after hanging up."
+          }
+        }
+      },
+      {
+        id: "two_gbp",
+        label: "⚠ 2 Office / Practitioner GBPs",
+        targetLabel: "GBP",
+        severity: "warn",
+        injections: {
+          "1:Q6": {
+            title: "⚠ Multiple Locations — Verify Hours for EVERY Office",
+            body: "Leaving a 2nd office location with blank hours hurts Google's top-7 Openness ranking factor."
+          },
+          "1:GBP": {
+            title: "⚠ Connect 2nd Office / Practitioner GBP Too",
+            body: "Click Change Profile in Manager Controls and repeat the 1-Click Google Business Request for every additional office or solo practitioner profile."
+          },
+          "3:GBP SYNC": {
+            title: "⚠ Sync All Locations 1-to-1",
+            body: "Verify 1-to-1 hours and domain sync across every connected Google Business Profile."
+          }
+        }
+      },
+      {
+        id: "shopify_sep",
+        label: "⚠ Keep Shopify Separate",
+        targetLabel: "Q3",
+        severity: "warn",
+        injections: {
+          "1:Q3": {
+            title: "⚠ Keep Shopify / Merch Store Separate",
+            body: "Keep Shopify or online merch stores on a separate domain with a clean link out — we don't set up or manage Shopify stores, and product catalogs dilute local service Google Maps rankings."
+          },
+          "2:URLS": {
+            title: "⚠ Verify Clean Link-Out to Separate Store",
+            body: "Show the clean header/button link out to their separate store domain."
+          }
+        }
+      },
+      {
+        id: "booking_sep",
+        label: "⚠ Keep Vagaro / JaneApp Separate",
+        targetLabel: "Q11",
+        severity: "warn",
+        injections: {
+          "1:Q11": {
+            title: "⚠ Clean Button Link Out Only (Zero Heavy Script Embeds)",
+            body: "Capture the lead first so our <1m text fires, then link cleanly out via button to JaneApp / Vagaro / Acuity / Mindbody / Square — zero passwords and zero heavy <script>/<iframe> embeds."
+          },
+          "2:60S SMS": {
+            title: "⚠ Demo Lead Capture → Clean Booking Link Out",
+            body: "Walk through how the fast form triggers the 45s SMS first and links cleanly out to their working calendar."
+          },
+          "3:LIVE TEST": {
+            title: "⚠ Test Booking Link-Out Button",
+            body: "Confirm the live booking button opens their public calendar URL cleanly."
+          }
+        }
+      },
+      {
+        id: "cpanel_mail",
+        label: "⚠ Custom cPanel Email to Protect",
+        targetLabel: "GBP",
+        severity: "warn",
+        injections: {
+          "1:GBP": {
+            title: "⚠ HostGator / Custom cPanel Email Flagged",
+            body: "Tell the client NOT to cancel old hosting yet — flag Fatih before Go-Live so he protects their custom cPanel email records."
+          },
+          "3:EMAIL MX": {
+            title: "⚠ Confirm Fatih Cleared Custom cPanel MX Records",
+            body: "Do NOT flip DNS until Fatih confirms custom cPanel email MX/SPF records are preserved."
+          }
+        }
+      },
+      {
+        id: "old_agency",
+        label: "⚠ Old SEO Agency on GBP",
+        targetLabel: "GBP",
+        severity: "warn",
+        injections: {
+          "1:GBP": {
+            title: "⚠ Kick Old SEO Agency Off GBP & Stop Backlink Blasts",
+            body: "Have them remove any old SEO agency from Google Business 'People and access' right away and stop any outsourced backlink blasts so cheap links don't poison the domain."
+          },
+          "3:GBP SYNC": {
+            title: "⚠ Confirm 0 Old Agencies Remain on GBP",
+            body: "Verify old agency access was removed so nobody overwrites our 1-to-1 Google Maps match."
+          }
+        }
+      }
+    ];
+
+    /* ==================== CALL #1: JIMMY'S EXACT 19 PAGES (SEPARATED BY HORIZONTAL LINES) ==================== */
+    const CALL1_PAGES = [
+      {
+        code: "STEP 0",
+        sec: "Opener · 2–3 Minutes",
+        title: "Step 0 — Before You Touch Screen-Share (Face-to-Face Call Opener)",
+        prompt: "Stay face-to-face BEFORE sharing your screen, and NEVER fire the 1-Click Google Business Request cold at Minute 1! Turn on Google Meet Recording right away.",
+        isStep0: true,
+        introLead: "60-Second 3-Call Roadmap (Relaxes the Client Immediately) — Before you screen share, have a short chat and then say: “Today we will quickly confirm the core basics together, but let me go over some things to tell you before we start.”",
+        points: [
+          "<strong>1 – The Website Build (~7 days <em>after</em> the form is finished):</strong> Our team builds the full first version of their site, and we book <strong>Call #2</strong> before hanging up today. <strong>Nothing ever goes live without your explicit approval.</strong>",
+          "<strong>2 – We have a “No Handcuffs / Clients Voluntarily Pay Us” Motto:</strong> Almost every local business owner has been burned or trapped in long contracts by past agencies. We have <strong>Zero lock-in, zero handcuffs</strong> — you own <strong>100% of the website, the phone number, and the leads</strong> and if you ever leave, we hand the site over.",
+          "<strong>3 – Temporary A2P Carrier Page Warning:</strong> Ignore the draft site you will see soon, we need a draft site to begin the A2P process. We just put something up ASAP, long before it's built.",
+          "<strong>4 – Website Conversion (We target 2x–5x more leads from existing visitors):</strong> Visitors decide in the first 3 seconds before scrolling, so our <strong>above-the-fold on the homepage is locked</strong> (things like #1 service + #1 city headline, clickable real Google reviews, fast lead form on the right — <em>this is our proven conversion layout that you're paying us for</em>). Brand colors, some copy details, and everything below the fold are open to feedback.",
+          "<strong>5 – We will get you number 1 on</strong> Google Maps, Google Page 1, Google's AI Overview box, and then downstream from that, ChatGPT, Claude, and Perplexity. Our founders <strong>Edward and Fatih</strong> bring national enterprise SEO competing against massive sites like QuickBooks. With them on our side, we have Olympic level swimmers, competing in the baby pool."
+        ],
+        say: "“Before we go further, do you have your IRS EIN scan, PDF, or paper letter ready?”",
+        why: [
+          "Then email their saved form link (<strong>Email Form Link to Client</strong> button at the bottom of the screen) — and now start <strong>SCREEN SHARE</strong> (single tab only, zoomed 110%–125%)."
+        ],
+        cue: "🎬 Meet Recording ON · Stay Face-to-Face -> Ask IRS EIN Question -> Email Saved Form Link -> Start SCREEN SHARE"
+      },
+      {
+        code: "Q1",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "1 — Public Business Name",
+        prompt: "Form Prompt: “The public business name you want customers to see on Google My Business and on your website. This does NOT have to match your IRS EIN real registered business.”",
+        why: [
+          "Google Maps and AI search require an exact <strong>1-to-1 character-for-character match</strong> between the website and Google Business Profile (<code>&amp;</code> vs. <code>and</code>, punctuation, hours, and founding year).",
+          "Once locked 1-to-1, it must <strong>marinate in Google's brain for 30 days</strong> before Google Maps unlocks full ranking trust (while website and AI pages climb right away) — any manual edit by the client resets that clock."
+        ],
+        say: "“Q1 is the exact public business name you want customers seeing — it doesn't have to match your IRS legal LLC name, what matters is matching your website and Google Business 1-to-1 on every single character. Once we lock this in, it marinates in Google's brain for 30 days to unlock Google Maps trust — so please don't edit your name or hours inside Google Business yourself once we set it.”",
+        cue: "🖥 Screen-Share Q1 · Confirm exact public business name & tick green ✓ Verified"
+      },
+      {
+        code: "Q2",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "2 — Show Your Street Address Publicly?",
+        prompt: "Form Prompt: “(even if 'no,' we still need your registered business address to put privately inside Google My Business)   Yes - customers visit our shop or office / No - hide our street address · Business Street Address”",
+        why: [
+          "Hiding a real staffed shop, clinic, or office address crashes Google Maps rankings overnight (only true home-based or mobile-only businesses hide their street address, and never use a PO Box or mix in a home credit-card billing address).",
+          "If their building has multiple suites (e.g., <code>600-2</code> vs. <code>600-6</code>), verify which exact suite appears on their official IRS tax document and Google Maps."
+        ],
+        say: "“On Q2 — do customers ever visit [Street Address] in person, or are you strictly mobile / home-based? Keeping a real staffed shop or office address public is huge for Google Maps visibility, and let's confirm your exact suite number matches your official IRS tax paperwork.”",
+        cue: "🖥 Screen-Share Q2 · Real staffed shop/office = ALWAYS Yes (show publicly) · Match IRS suite & tick ✓"
+      },
+      {
+        code: "Q3",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "3 — Current Website & Other Domains",
+        prompt: "Form Prompt: “List your current website and any other domains you own or have owned in the past.”",
+        why: [
+          "Before switching DNS live, our system deep-scans <strong>Google, ChatGPT, Claude, and Grok</strong> to carry over every existing ranking URL (plus <code>301</code> redirects from any older <code>.com</code> domains they owned) so zero existing traffic is lost.",
+          "Keep Shopify or online merch stores on a separate domain with a clean link out (we don't set up or manage Shopify stores, and product catalogs dilute local service Google Maps rankings)."
+        ],
+        say: "“On Q3 — before launch, we scan Google, ChatGPT, Claude, and Grok for every link your current site already ranks for and carry all of them over so you never lose existing traffic. Besides [currentdomain.com], did you ever own any older website domains in the past so we can redirect their authority over too?”",
+        cue: "🖥 Screen-Share Q3 · Capture current domain + any older .com domains & tick ✓"
+      },
+      {
+        code: "Q4",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "4 — Best Phone Number To Send Your New Leads To?",
+        prompt: "Form Prompt: “(you can set multiple numbers for you and your staff, and you can adjust this later)   Forward Incoming Calls To / Forward Incoming Text Messages (SMS) To”",
+        why: [
+          "We never port or touch their existing business/<code>800</code> phone number — instead, their website displays a carrier-approved local number <strong>owned 100% by them</strong> that forwards instantly to as many phones (<code>800</code> line, front desk, cell, sales rep) as they want.",
+          "Routing through that owned number powers our <strong>3 core automations</strong> (and we skip clunky Day-1 AI chatbots — custom AI booking is only offered at Month 3–4 once trained on real lead conversations; give the third-party AI disclaimer if trial-forwarding to a client's GoHighLevel bot)."
+        ],
+        say: "“Q4 is whichever phone numbers you want new calls and texts forwarded to — front desk, an 800 line, your cell, or multiple staff phones. Your existing number stays 100% untouched; your new site displays a dedicated carrier-approved local number YOU own that forwards instantly so three automations work automatically: (1) our 45-second text reply — MIT found replying under 60 seconds closes 4x more leads, and we even include a tiny deliberate typo plus a '*sorry, haven't had enough coffee today haha' correction 30 seconds later so buyers know a real human got them and stop calling 4 competitors; (2) instant missed-call text-back when you're busy; and (3) a 1-click review drip in your dashboard.”",
+        cue: "🖥 Screen-Share Q4 · Enter call & SMS forwarding number(s) (+ Add Number if multiple) & tick ✓"
+      },
+      {
+        code: "Q5",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "5 — Your Personal Cell Phone",
+        prompt: "Form Prompt: “This is just for us to contact you directly in case we can't reach you anywhere else. Once a month we also ask you to upload 3x photos of your business location so we can publish them on Google My Business, which greatly helps your Google Maps rankings!”",
+        why: [
+          "Bulk-uploading 15–20 archive photos weekly triggers Google spam filters, whereas <strong>3 fresh photos taken live on site once a month</strong> carry real smartphone GPS + timestamp metadata proving active real-world business. <em>(Our build system auto-pulls existing real GBP photos, so only request upfront build photos if both their old site and GBP lack real images.)</em>",
+          "Tie in <strong>Google review velocity</strong> right here: <code>1–2</code> fresh weekly reviews beats 700 stale reviews (never blast full lists Day 1 or use 1–3★ review-gating), regulars older than 90 days clicking <code>Edit</code> refreshes their review as brand-new, on-site customer photos add GPS proof, and we remove rule-breaking fake 1–2★ reviews <strong>free</strong> for active clients."
+        ],
+        say: "“Q5 is your direct cell for backup contact — and once a month our system texts you for 3 fresh photos taken live on site (don't use old archive photos or dump 20 a week; 3 live smartphone photos once a month carries real GPS and timestamp proof for Google Maps). Same with Google reviews: 1 to 2 new reviews a week leapfrogs stale 700-review competitors — especially if customers attach a quick on-site photo or old regulars click 'Edit' on reviews older than 90 days. Also, do you have any fake or non-customer 1- or 2-star reviews right now? We handle policy-violating takedown filings free for active clients.”",
+        cue: "🖥 Screen-Share Q5 · Verify owner personal cell + note any fake/non-customer 1–2★ reviews & tick ✓"
+      },
+      {
+        code: "Q6",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "6 — What Are Your Weekly Business Hours?",
+        prompt: "Form Prompt: “We need precise operating hours so we can populate your website and your Google My Business accurately.”",
+        why: [
+          "Even a 30-minute mismatch between website hours and Google Business hours breaks 1-to-1 machine trust, and leaving a 2nd office location with blank hours hurts Google's top-7 <em>Openness</em> ranking factor."
+        ],
+        say: "“Let's confirm your exact weekly hours in Q6 — for every location if you have more than one — so your website and Google Business match 1-to-1 down to the minute.”",
+        cue: "🖥 Screen-Share Q6 · Verify exact hours for every location & tick ✓"
+      },
+      {
+        code: "Q7",
+        sec: "Section 1 — New Client Intake Form (1 – 7)",
+        title: "7 — Which Cities Do You Want Customers From?",
+        prompt: "Form Prompt: “Main city first, then up to 8 additional locations (towns, cities, regions, zip codes, neighborhoods, anything) where you want to capture clients from.”",
+        why: [
+          "Dedicated suburb pages rank across their service radius starting with their <code>#1</code> main city plus up to 8 highest-value surrounding towns — while explicitly excluding unwanted neighborhoods prevents wasted drives."
+        ],
+        say: "“In Q7, [Main City] is your #1 priority — outside of [Main City], what are the top 5 to 8 surrounding towns or suburbs where your best, highest-value customers come from? And are there any nearby towns or neighborhoods you explicitly DO NOT want to drive to or get calls from so we exclude them?”",
+        cue: "🖥 Screen-Share Q7 · Lock #1 city + 5–8 best suburbs + remove unwanted areas & tick ✓"
+      },
+      {
+        code: "Q8",
+        sec: "Section 2 — Services, Prices & Booking (8 – 11)",
+        title: "8 — Your Services & Prices",
+        prompt: "Form Prompt: “List your services in order from #1 most important down. For each service, add the price, price range, or 'Quote only'. We publish these numbers on your new website to add 'trust' to Google's impression of you, so make sure you are comfortable having them online (any office-only promos or special deals you do NOT want to publish, don't add here. We'll figure it out on the onboarding call)”",
+        why: [
+          "Google Business allows <strong>9 keyword categories (<code>1 primary + 8 secondary</code>)</strong>, so dumping 20 services on Day 1 looks like spam — we prioritize their <strong>Top 3 profit-per-hour services</strong> in waves using a Search Volume × Profit Matrix (and pause expansion in Maintenance Mode if they hit <strong>80% capacity</strong>).",
+          "Structured public price tables (<code>$65–$85</code>, <code>$2,800–$6,000</code>, or minimum fee) “hydrate” Google AI Overview and ChatGPT so AI recommends them even when buyers search <code>“[service] near me”</code> without asking price — keeping private packages and 20% phone-close discounts off-site, and <strong>always asking explicit verbal permission</strong> to display public-safe ranges."
+        ],
+        say: "“On Q8, you can fill out the full list on the emailed link — right now in your own words, what are your Top 3 services that make you the most profit for the least time? Google Business gives 9 keyword categories (1 primary + 8 secondary), so we attack in waves starting with your top money-makers — and if you ever hit 80% capacity, tell us and we'll hold you in Maintenance Mode. Now on pricing: Google AI and ChatGPT recommend businesses with real local pricing tables even when buyers don't search by price. It sits in a clean service table for Google and AI's eyes — never '$50,000 UPFRONT' on the top banner — while private packages and 20% phone-close discounts stay completely OFF the site. Are you comfortable having public-safe price ranges like that online?”",
+        cue: "🖥 Screen-Share Q8 · Capture Top 3 money services in their words + get explicit verbal YES on public prices"
+      },
+      {
+        code: "Q9",
+        sec: "Section 2 — Services, Prices & Booking (8 – 11)",
+        title: "9 — New-Customer Offer (Optional)",
+        prompt: "Form Prompt: “Any first-time discount, free consultation, or free estimate? Leave blank if none.”",
+        why: [
+          "A simple evergreen first-time offer or consultation helps capture <code>“first-time / consultation / estimate”</code> buyer searches and lifts conversion without hurting margins (while big <code>20% off</code> ad coupons stay off-site).",
+          "<code>“Free 30- or 60-Minute Initial Consultation ($300 Value)”</code> makes a high-ticket consultation feel substantial and high-trust rather than a throwaway 15-minute sales call."
+        ],
+        say: "“Q9 — do you have a simple evergreen first-time offer or free estimate/consultation? Even something small that doesn't touch your margin helps convert first-time visitors — and if you do a free consult, let's anchor its real dollar value, like 'Free 30-Minute Initial Consultation ($300 Value),' so buyers take it seriously.”",
+        cue: "🖥 Screen-Share Q9 · Enter evergreen first-time offer (anchor $ value on free consults) & tick ✓"
+      },
+      {
+        code: "Q10",
+        sec: "Section 2 — Services, Prices & Booking (8 – 11)",
+        title: "10 — What Do You NOT Offer? (Optional)",
+        prompt: "Form Prompt: “If nothing comes to mind, just leave blank. But sometimes some of our clients very clearly know they do NOT want to offer a certain type of service, or work with customers from a certain city, etc.”",
+        why: [
+          "Stops our build system from ever creating pages that attract unwanted jobs, unaccepted insurance, or red-flag callers — paired with an instant release valve so owners don't stall trying to invent answers."
+        ],
+        say: "“Q10 — any services competitors do that you DO NOT offer, or red-flag callers you never want? Literally just whatever jumps to mind right away — if nothing comes to mind immediately, leave it blank, we're good.”",
+        cue: "🖥 Screen-Share Q10 · Log immediate exclusions (or leave blank without stalling) & tick ✓"
+      },
+      {
+        code: "Q11",
+        sec: "Section 2 — Services, Prices & Booking (8 – 11)",
+        title: "11 — Do You Have an Online Booking System Right Now?",
+        prompt: "Form Prompt: “Yes - customers can book online / No - we book by phone, text, or quote form · I have my public booking link / I know the booking software name (Calendly, JaneApp, Vagaro, Square, etc.)”",
+        why: [
+          "Embedding heavy third-party <code>&lt;script&gt;</code> or <code>&lt;iframe&gt;</code> booking/calculator widgets slows load speed and hurts Google rankings — capturing the lead first (so the <code>&lt;1m</code> text fires) and linking cleanly out via button preserves <code>~0.4s</code> speed and never interrupts their working calendar or requires passwords."
+        ],
+        say: "“Q11 — if customers book online through JaneApp, Vagaro, Acuity, Mindbody, Square, or Calendly, we never interrupt a working system. Our form captures the lead first so our 1-minute text runs, and links cleanly out to your public booking page with zero passwords needed and zero heavy third-party scripts slowing down your site.”",
+        cue: "🖥 Screen-Share Q11 · Paste public booking URL (or software name — zero passwords) & tick ✓"
+      },
+      {
+        code: "Q12",
+        sec: "Section 3 — Licenses, Team & Your Business (12 – 15)",
+        title: "12 — Exact Year Business Was Founded",
+        prompt: "Form Prompt: “Exact Year Business Was Founded”",
+        why: [
+          "Writing <code>“10 years ago”</code> in 2026 drifts to mean <code>2017</code> on January 1, 2027 while Google Business still says <code>2016</code> — exact 4-digit years never drift (and must match state LLC records, framing older personal trade experience separately if the LLC is newer)."
+        ],
+        say: "“Q12 is the exact 4-digit year the business opened — like 2016 instead of '10 years ago,' because '10 years ago' turns into a machine mismatch with Google the day the calendar flips on January 1st.”",
+        cue: "🖥 Screen-Share Q12 · Enter exact 4-digit year business/LLC opened & tick ✓"
+      },
+      {
+        code: "Q13",
+        sec: "Section 3 — Licenses, Team & Your Business (12 – 15)",
+        title: "13 — Official Business Licenses, Team Members & Real-World Credentials",
+        prompt: "Form Prompt: “1. Business License Numbers, State/Board Registry IDs, Certifications, Memberships & Awards · 2. Owner & Key Staff Members to Feature Online (+ Add Verification Link / + Add Another Team Member)”",
+        why: [
+          "Google and AI bots verify real-world authority by clicking <strong>1 hop out</strong> to third-party registries the owner cannot edit (<strong>never call these <code>“backlinks”</code>!</strong>) — hyperlinking <code>#1234</code> one hop out to a state board, NPI/Bar/CPA, BBB, Chamber, manufacturer list, or even a <code>$25</code> community college course carries the exact same machine weight as a Harvard diploma.",
+          "Health, legal, and CPA firms face Google's stricter <code>“Your Money or Your Life”</code> proof bar, and <strong>LinkedIn</strong> is the one user-editable profile Google trusts equally because of LinkedIn's passport/camera anti-bot ID checks (collect every current employee's real legal first &amp; last name matching their certificates)."
+        ],
+        say: "“Q13 is arguably the highest-leverage box on the whole form. When Google and AI bots scan your page, they click ONE hop out to third-party registries you don't edit — typing 'License #1234' in plain text means nothing, whereas hyperlinking #1234 one hop out to a state board, NPI, BBB, Chamber, or even a $25 30-minute community college certificate carries the exact same verification weight to Google as a Harvard diploma! Also list every current team member's real legal first and last name matching their certificates, plus LinkedIn profiles, which Google trusts heavily because of LinkedIn's ID checks.”",
+        cue: "🖥 Screen-Share Q13 · Never call them 'backlinks' · Defer long certificate ID hunting to their emailed link"
+      },
+      {
+        code: "Q14",
+        sec: "Section 3 — Licenses, Team & Your Business (12 – 15)",
+        title: "14 — Owner Brain Dump: Real Customer Stories, Your Process & What Only You Know (Optional)",
+        prompt: "Form Prompt: “2 or 3 memorable customer wins or tough jobs another company messed up that you solved · Specific equipment, brands, software, warranties, or step-by-step methods · Local details only a pro in your area knows · Monthly capacity limits”",
+        why: [
+          "With the web flooded with generic AI copy, unpolished trade terminology, real rescued-job stories, specific equipment/brands, and local quirks prove genuine practitioner expertise to Google and ChatGPT — and the <code>Q14</code> microphone button auto-saves every 15 seconds so zero typing is needed."
+        ],
+        say: "“On the saved link I'm emailing you, Q14 has a big microphone button that auto-saves every 15 seconds. Just tap the mic and talk for 2 to 3 minutes in your raw trade lingo — don't polish it for customers! Share 2 or 3 tough jobs another company messed up that you solved, exact brands or equipment you use, and local quirks only a pro knows — our system turns that raw gold into clean pages.”",
+        cue: "🖥 Screen-Share Q14 · Point out the microphone button so they record 2–3m after the call"
+      },
+      {
+        code: "Q15",
+        sec: "Section 3 — Licenses, Team & Your Business (12 – 15)",
+        title: "15 — IRS EIN Letter or Confirmation (+ Click Email Form Link to Client)",
+        prompt: "Form Prompt: “Upload a photo, screenshot, or PDF of your IRS EIN confirmation letter (CP 575 or 147C) for business texting registration.”",
+        why: [
+          "US telecom carriers reject typed digits over tiny punctuation differences (<code>“LLC”</code> vs. <code>“L.L.C.”</code>), so an actual photo/PDF of their <strong>IRS EIN letter (<code>CP-575</code> / <code>147C</code>) or signed <code>W-9</code></strong> prevents 2-week delays — and warning upfront that ~30–40% of A2P filings get a routine first-try carrier resubmit keeps clients relaxed.",
+          "Clicking <code>Email Form Link to Client</code> at the bottom auto-saves everything with zero password required, and our <strong>~7-day build clock starts once they finish submitting the form</strong>."
+        ],
+        say: "“Q15 is a clear photo or PDF of your IRS EIN letter (CP-575 or 147C) or a signed W-9 so US phone carriers match your legal name and address character-for-character — and heads-up, ~30 to 40% of the time carriers do a routine first-try resubmit for random compliance reasons, nothing wrong and you're never billed early. I just clicked Email Form Link to Client — zero password needed, everything we typed is saved. Try to finish those last details today or tomorrow because our ~7-day build starts once that form is finished.”",
+        cue: "✉ Click 'Email Form Link to Client' at the bottom of the form right now"
+      },
+      {
+        code: "GBP",
+        sec: "Right After Question 15 — Final 3 Call Actions (5 Mins)",
+        title: "Manager Controls — Send 1-Click Google Business Profile Request",
+        prompt: "Action: Stop Google Meet screen-sharing first (or use an unshared tab) -> switch top toggle to Manager -> check Business Name + Street Address (Change Profile for 2nd locations/practitioners) -> click Send 1-Click Google Business Request (Manual invite backup -> welcome@convertsbetter.com only if old agency holds their Gmail).",
+        why: [
+          "Sends Google's official approval email straight to their Gmail (<code>xx...@gmail.com</code>) in 5 seconds with zero passwords and zero menu-digging — while kicking out old SEO agencies stops cheap outsourced backlink blasts from poisoning the domain, and checking domain registrar + <code>HostGator cPanel</code> email lets Fatih protect custom email before Go-Live."
+        ],
+        say: "“I just sent an official 1-click Google Business request for [Business Name] at [Street Address] to your [xx...@gmail.com] inbox — open Gmail and tap Approve, and my screen turns green in 5 seconds! Also, remove any old SEO agency from Google Business 'People and access' right away and tell them to stop any backlink blasts so cheap links don't poison your domain. Quick check for Launch Day next week: is your domain on GoDaddy or Namecheap, and is your email on Google/Microsoft or HostGator cPanel? No passwords needed — Fatih protects custom cPanel email before we switch live.”",
+        cue: "⏸ STOP Screen-Share First -> Switch to Manager -> Send 1-Click Google Business Request -> Wait 5s for Green"
+      },
+      {
+        code: "CALL #2",
+        sec: "Right After Question 15 — Final 3 Call Actions (5 Mins)",
+        title: "Schedule Next Call (Same Google Meet Room) -> 2. Website Presentation",
+        prompt: "Form Controls (Back on Screen-Share): Client Time -> +7 Days (~7–8 days out) -> pick white Open slot -> click Move Meet -> 2. Website Presentation (45 min) (backup reschedule link: https://convertsbettermeet.com/2).",
+        why: [
+          "Gives our build team and SEO QC (<code>Rod</code>) a hard deadline (<code>+1 day</code> for form completion + <code>7 days</code> build) and updates their existing calendar invite in-place so the exact same Google Meet room is reused."
+        ],
+        say: "“Let's lock in Call #2 right now so our build team has a hard deadline to present your finished site. Giving you today/tomorrow to finish that form plus 7 days for our build — how does [Day, Date] at [Time] your time work? Awesome — I just updated this exact calendar invite, so same Google Meet link.”",
+        cue: "📅 Switch Back to Screen-Share -> Client Time -> +7 Days -> Move Meet -> 2. Website Presentation (45 min)"
+      },
+      {
+        code: "CLOSE",
+        sec: "Right After Question 15 — Final 3 Call Actions (5 Mins)",
+        title: "Anything Extra & clients.convertsbetter.com Close (60 Seconds)",
+        prompt: "Action: Paste https://clients.convertsbetter.com in Google Meet chat and have them bookmark it (Agreement tab if contract unsigned & terms match; if terms mismatch Sales, tell them NOT to sign and flag Jimmy post-call).",
+        why: [
+          "Centralizes all files/questions in one permanent written <strong>Dashboard Chat</strong> seen immediately by Jimmy, Fatih, and tech; confirms <strong>Two-Step Billing</strong> (setup balance on A2P submission, <code>$0/month</code> until they approve the site &amp; click 1-Button Domain Connect); and stops unscripted video filming because Google AI Overview pulls <strong>~40% of its weight from YouTube transcripts</strong> using our two word-for-word 60-second scripts."
+        ],
+        say: "“Last 60 seconds — open https://clients.convertsbetter.com from chat and bookmark it: (1) Drop every question, EIN/W-9 photo, and certificate inside the Chat tab instead of email or SMS so our whole team sees it immediately; (2) Submitting A2P triggers any remaining setup balance, while monthly billing stays paused at $0 until you approve your new site and click 1-button domain connect; (3) Don't film any videos yet — Google's AI Overview pulls ~40% of its weight from YouTube, so once keyword research finishes we'll drop two exact word-for-word 60-second scripts in your chat with a free phone teleprompter guide. Zero charisma or editing needed — read it like a robot in two minutes! See you on [Call #2 Day]!”",
+        cue: "Post-Call: Click “End meeting for all” -> leave Mark Onboarding Complete unchecked until all 15 questions are submitted -> click Upload Call on https://onboarding.convertsbetterhq.com/ so spoken answers flow into ONYX."
+      }
+    ];
+
+    /* Companion Call #2 & Call #3 Stages */
+    const CALL2_PAGES = [
+      {
+        code: "OPEN", sec: "Call #2 · Website Presentation (~30m)",
+        title: "Welcome & Presentation Ground Rules",
+        prompt: "Action: Start Google Meet Recording & Transcription immediately · Share finished staging site tab @ 100% zoom.",
+        why: ["Framing the locked above-the-fold conversion layout upfront prevents subjective brochure redesign debates while keeping below-the-fold details open to 1 clean pass."],
+        say: "“Today takes ~30 minutes to walk through your finished site together. Above the fold on the homepage is locked for 2–5x lead conversion, while colors, copy details, and everything below the fold are open to one clean tweak pass — and monthly billing stays at $0 until we launch live.”",
+        cue: "🎬 Meet Recording ON · Open staging site after Rod's SEO QC sign-off"
+      },
+      {
+        code: "HERO", sec: "Call #2 · Website Presentation",
+        title: "Locked Top Conversion Zone (Homepage Above the Fold)",
+        prompt: "Walk through: #1 service + #1 city headline · clickable Google reviews · fast lead form + carrier-approved forwarding phone.",
+        why: ["Visitors decide in the first 3 seconds before scrolling — every element at the top feeds Google Maps 1-to-1 match and converts existing traffic."],
+        say: "“Right at the top in the first 3 seconds: your #1 service in your #1 city, clickable real Google reviews buyers can verify, your forwarding number, and a fast form on the right.”",
+        cue: "🖥 Staging Homepage Top · Hold locked above-the-fold layout calmly"
+      },
+      {
+        code: "WAVE 1", sec: "Call #2 · Website Presentation",
+        title: "Top-3 Money Service Pages & Suburb Coverage",
+        prompt: "Click through 2–3 core Service pages, Suburb pages, and Buyer Guides.",
+        why: ["1 Page = 1 Search Topic: service and suburb pages are built strictly for ready-to-buy customers (zero essay fluff), while blogs answer learning questions separately."],
+        say: "“Here are your top profit service pages and target suburb pages — each engineered for ready-to-buy local searchers while filtering out any no-go areas.”",
+        cue: "📝 Log any factual or brand-color tweaks into a single clean list"
+      },
+      {
+        code: "PRICES", sec: "Call #2 · Website Presentation",
+        title: "Structured Price Tables & First-Time Value Offer",
+        prompt: "Verify public price ranges & evergreen first-time offer / value-anchored consult.",
+        why: ["Clean price tables hydrate Google AI Overview and ChatGPT so AI recommends them even on '[service] near me' searches."],
+        say: "“Here is how your public price ranges sit cleanly inside the service tables for Google and ChatGPT's eyes — with private packages kept completely off-site.”",
+        cue: "💲 Confirm every displayed price range & offer detail is 100% accurate"
+      },
+      {
+        code: "1-HOP", sec: "Call #2 · Website Presentation",
+        title: "1-Hop Outbound Verification Links & Staff Profiles",
+        prompt: "Click 1 live license / BBB / Chamber / certificate link & verify staff names + 4-digit founding year.",
+        why: ["Bots verify real-world authority 1 hop out to registries the owner doesn't edit (never call these 'backlinks'!)."],
+        say: "“Every license, membership, and staff credential links one hop out to official third-party registries so Google and AI bots verify your real-world authority instantly.”",
+        cue: "🛡 Click 1 credential link live to show 1-hop verification"
+      },
+      {
+        code: "60S SMS", sec: "Call #2 · Website Presentation",
+        title: "45-Second Coffee-Typo SMS & Clean Booking Link-Out",
+        prompt: "Show form capture -> 45s text follow-up -> clean button link out to existing booking calendar.",
+        why: ["Avoids heavy third-party <script>/<iframe> widgets so pages load in ~0.4s while keeping their existing booking calendar untouched."],
+        say: "“When a visitor submits this form or books, our 45-second text fires immediately and buttons link cleanly out to your booking calendar with zero heavy scripts slowing your site.”",
+        cue: "📲 Check A2P carrier texting status in Cockpit / Engine"
+      },
+      {
+        code: "URLS", sec: "Call #2 · Website Presentation",
+        title: "Preserved Ranking URLs & Separate Online Store",
+        prompt: "Confirm 301 redirects from old URLs/domains & separate link-out for any Shopify store.",
+        why: ["Preserves 100% of existing Google & AI ranking equity at DNS cutover."],
+        say: "“Every link your old site ranked for is mapped over automatically so zero traffic drops when we flip the switch.”",
+        cue: "🔗 Confirm legacy redirects & separate store link if applicable"
+      },
+      {
+        code: "YT × 2", sec: "Call #2 · Website Presentation",
+        title: "Two 60-Second Word-for-Word YouTube Scripts",
+        prompt: "Show the two 60s word-for-word scripts posted inside clients.convertsbetter.com Chat.",
+        why: ["Google's AI Overview pulls ~40% of its weight from YouTube transcripts — reading scrolling words sideways on a phone takes 2 minutes."],
+        say: "“We dropped your two 60-second word-for-word scripts right in your Dashboard Chat — just hold your phone sideways, read them like a robot off a free teleprompter app, and drop the raw clips back in Chat.”",
+        cue: "🎥 Verify 2× 60s scripts are visible in Portal Chat"
+      },
+      {
+        code: "EDITS", sec: "Call #2 · Website Presentation",
+        title: "Read Back Single-Pass Tweak List (1 Round Max)",
+        prompt: "Read back every logged tweak clearly so nothing is missed.",
+        why: ["Caps subjective revisions to 1 small pass so Clock 1 (the 30-Day Refund Window) moves straight to live leads."],
+        say: "“Let me read back our exact tweak list to confirm we didn't miss a single detail.”",
+        cue: "✅ Read back numbered edit list & save in [CB-SYNC]"
+      },
+      {
+        code: "GO / #3", sec: "Call #2 · Decision",
+        title: "Go Live Right Now OR Book Call #3 (Go-Live in 2–4 Days)",
+        prompt: "Zero edits + A2P texting green = switch to Call #3 & Go Live now! Otherwise book Call #3 2–4 days out.",
+        why: ["Never launch a real site before A2P texting is green; once green + approved, 1-Button Domain Connect launches immediately."],
+        say: "“If you love it as-is and texting is green, we can connect your domain in one click right now — otherwise let's lock our quick 15-minute Go-Live call in 3 days with your domain login handy!”",
+        cue: "📅 Click '3. Approve & Go Live' above to launch now OR book Call #3 via Move Meet"
+      }
+    ];
+
+    const CALL3_PAGES = [
+      {
+        code: "OPEN", sec: "Call #3 · Approve & Go Live (~20m)",
+        title: "Verify Call #2 Tweaks Live on Staging",
+        prompt: "Start Google Meet Recording · Walk quickly through completed Call #2 tweaks.",
+        why: ["Gets explicit final thumbs-up before pointing live domain DNS."],
+        say: "“Here is every tweak from Call #2 live on your site — ready to hook up your domain and start getting leads?”",
+        cue: "🎬 Meet Recording ON · Confirm A2P carrier texting status is GREEN"
+      },
+      {
+        code: "EMAIL MX", sec: "Call #3 · Approve & Go Live",
+        title: "Office Email Zero-Downtime Shield",
+        prompt: "Reassure client their @company.com email routing records are pre-locked (verify Fatih sign-off if HostGator cPanel).",
+        why: ["Pre-locking MX/SPF/DKIM ensures company email never skips a beat during web cutover."],
+        say: "“Your @company.com office email will not skip a beat — our system pre-locks all your email records so only your website pages point to the fast new server.”",
+        cue: "🛡 Pause if HostGator cPanel email was flagged without Fatih clearance"
+      },
+      {
+        code: "1-CLICK DNS", sec: "Call #3 · Approve & Go Live",
+        title: "1-Button Domain Connect Inside clients.convertsbetter.com",
+        prompt: "Client opens https://clients.convertsbetter.com -> taps Connect Domain (Screen 2) -> approves registrar prompt.",
+        why: ["Connects GoDaddy / Namecheap / Spaceship cleanly with auto-SSL and zero raw password sharing."],
+        say: "“Inside clients.convertsbetter.com, tap Connect Domain and approve the prompt — SSL and your new fast site switch on automatically.”",
+        cue: "🌐 Guide 1-Button Domain Connect calmly one click at a time"
+      },
+      {
+        code: "LIVE TEST", sec: "Call #3 · Approve & Go Live",
+        title: "Verify HTTPS Live Site, Forwarding Ring & 45s SMS",
+        prompt: "Load live domain over HTTPS + test phone forwarding & lead form.",
+        why: ["Confirms live lead capture, missed-call text-back, and 301 redirects work on minute one."],
+        say: "“Your new site is officially live over secure HTTPS — let's do a quick 10-second test so you see calls and texts routing straight to you.”",
+        cue: "📲 Verify live HTTPS load, 301 redirects & tracking phone"
+      },
+      {
+        code: "GBP SYNC", sec: "Call #3 · Approve & Go Live",
+        title: "1-to-1 Google Maps Sync & 30-Day Marination Reminder",
+        prompt: "Confirm GBP matches live site 1-to-1 and 0 old SEO agencies remain on GBP.",
+        why: ["Unbroken 30-day 1-to-1 consistency unlocks Google Maps ranking trust."],
+        say: "“Your website and Google Business Profile are now locked 1-to-1 — remember not to edit your name or hours inside Google Business over the next 30 days while Google's trust locks in.”",
+        cue: "📍 Confirm GBP sync & old agency removal"
+      },
+      {
+        code: "DAY-1 BILL", sec: "Call #3 · Approve & Go Live",
+        title: "Day-1 Monthly Cycle Starts & 30-Day Care Plan",
+        prompt: "Confirm Clock 2 (Monthly Billing) starts today at Go-Live.",
+        why: ["Complete billing transparency — $0/mo during build, Day 1 starts on live launch."],
+        say: "“Now that your site is live on your domain, today is officially Day 1 of Month 1 — and I'm right here with you in Dashboard Chat every week.”",
+        cue: "💳 Verify live domain activation in Engine"
+      },
+      {
+        code: "PORTAL", sec: "Call #3 · Approve & Go Live",
+        title: "Demo 1-Click Request Review & Week 2+ Portal Chat Rule",
+        prompt: "Show Leads tab, Request Review button, and transition 100% of ongoing comms to Portal Chat.",
+        why: ["1–2 fresh weekly reviews + 100% Portal Chat keeps momentum visible and zero requests lost."],
+        say: "“Inside clients.convertsbetter.com you can now see every lead and tap Request Review on happy customers — from today onward, drop every question, photo, or update right here in Dashboard Chat!”",
+        cue: "⭐ Demo Request Review button & bookmark clients.convertsbetter.com"
+      },
+      {
+        code: "3 PHOTOS", sec: "Call #3 · Approve & Go Live",
+        title: "Monthly 3 Live Photos & Two 60s YouTube Clips Check",
+        prompt: "Remind about monthly 3 live on-site photos SMS & chase the 2× 60s phone videos.",
+        why: ["Fresh monthly GPS photos + 2× 60s YouTube transcripts accelerate Google Maps and AI Overview citations."],
+        say: "“Watch for our once-a-month text for 3 fresh live job photos — and whenever you have 2 minutes this week, read those two 60-second scripts onto your phone and drop them in Chat!”",
+        cue: "📸 Note 2× 60s video status for Step 6 follow-up"
+      },
+      {
+        code: "80% CAP", sec: "Call #3 · Wrap-Up",
+        title: "80% Capacity Throttle Reminder & Clean Exit",
+        prompt: "Remind client to flag us at 80% capacity -> click 'End meeting for all' -> Upload Call.",
+        why: ["Sets calm long-term expectations and logs full [CB-SYNC] context for Days 10–30 care."],
+        say: "“Congratulations on launching! Keep an eye on Dashboard Chat for our progress updates as reviews and leads roll in — and remember to tell us if you hit 80% capacity. Talk soon!”",
+        cue: "🚀 Click 'End meeting for all' -> Upload Call recording -> Save [CB-SYNC] notes"
+      }
+    ];
+
+    const STAGES = {
+      1: {
+        id: 1,
+        shortLabel: "Call #1 · 25–30m",
+        crumbName: "Call #1 · Initial Onboarding",
+        heading: "Call #1 · Initial Onboarding",
+        targetText: "(25–30m Target)",
+        targetMin: 25,
+        pages: CALL1_PAGES,
+        completeTitle: "✓ Call #1 Complete — Core Basics Confirmed & Form Link Emailed",
+        completeChecks: [
+          "Clicked “End meeting for all” in Google Meet.",
+          "Left Mark Onboarding Complete UNCHECKED if the client still needs to finish items on their emailed form link.",
+          "Confirmed Email Form Link to Client, 1-Click Google Business Request, and Call #2 (~7–8d out) are all done — then clicked Upload Call on https://onboarding.convertsbetterhq.com/ so spoken answers flow into ONYX."
+        ]
+      },
+      2: {
+        id: 2,
+        shortLabel: "Call #2 · 30m",
+        crumbName: "Call #2 · Website Presentation",
+        heading: "Call #2 · Website Presentation",
+        targetText: "(~30m Target)",
+        targetMin: 30,
+        pages: CALL2_PAGES,
+        completeTitle: "✓ Call #2 Complete — Website Presented & Launch / Call #3 Set",
+        completeChecks: [
+          "Clicked “End meeting for all” in Google Meet.",
+          "Logged all single-pass below-the-fold tweaks in [CB-SYNC] (above-the-fold layout kept locked) and verified 2× 60s YouTube scripts are in Portal Chat.",
+          "Either launched live today OR booked Call #3 (Go-Live, 2–4 days out) and reminded client to bring their domain login — then uploaded Call #2 recording."
+        ]
+      },
+      3: {
+        id: 3,
+        shortLabel: "Call #3 · 20m",
+        crumbName: "Call #3 · Approve & Go Live",
+        heading: "Call #3 · Approve & Go Live",
+        targetText: "(~20m Target)",
+        targetMin: 20,
+        pages: CALL3_PAGES,
+        completeTitle: "✓ Call #3 Complete — Domain Live, Email Safe & Portal Chat Active",
+        completeChecks: [
+          "Verified company email MX records untouched, live HTTPS site loading fast, and forwarding phone + 45s SMS tested.",
+          "Verified 1-to-1 Google Business Profile sync is green (30-day marination started & 0 old SEO agencies remaining).",
+          "Transitioned client to 100% clients.convertsbetter.com Dashboard Chat, chased 2× 60s videos, clicked “End meeting for all”, and uploaded Go-Live Call."
+        ]
+      }
+    };
+
+    let state = {
+      callId: 1,
+      mode: "home", // 'home' | 'active' | 'done'
+      pageIdx: 0,
+      onboarderId: "jimmy",
+      clients: JSON.parse(JSON.stringify(CLIENTS)),
+      clientId: "c1",
+      activeFlags: [...CLIENTS[0].flags],
+      flagsOpen: false,
+      whyOpen: true,
+      whyLocked: true,
+      jumpOpen: false,
+      elapsedSec: 0,
+      timerRunning: false
+    };
+
+    let timerHandle = null;
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const btn = document.getElementById("timerBtn");
+      const st = STAGES[state.callId];
+      if (state.mode === "home") {
+        btn.style.display = "none";
+        return;
+      }
+      btn.style.display = "inline-flex";
+      btn.classList.toggle("running", state.timerRunning);
+      btn.textContent = `${state.timerRunning ? "⏸" : "▶"} ${fmtTime(state.elapsedSec)} / ${st.targetMin}m`;
+    }
+
+    function startTimer() {
+      state.timerRunning = true;
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        if (state.timerRunning) {
+          state.elapsedSec++;
+          updateTimerUI();
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      state.timerRunning = !state.timerRunning;
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      if (timerHandle) clearInterval(timerHandle);
+      updateTimerUI();
+    }
+
+    function renderPrinciples() {
+      const st = STAGES[state.callId];
+      const wrap = document.getElementById("principlesList");
+      wrap.innerHTML = PRINCIPLES.map((p, idx) => {
+        const lbl = p.id === "pace" ? `${st.targetMin}–30 Min Pace` : p.label;
+        return `<button class="bp-row ${p.habitLinked ? "habit-linked" : ""}" onclick="this.classList.toggle('active')">
+          <span class="bp-icon">${p.icon}</span>
+          <span>${esc(lbl)}</span>
+          <span class="verbatim-popover">${esc(p.quote)}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function updateTopBars() {
+      [1, 2, 3].forEach(id => {
+        document.getElementById("fn-" + id).classList.toggle("is-current-call", state.callId === id);
+      });
+      const crumb = document.getElementById("topCrumb");
+      if (state.mode === "home") {
+        crumb.style.display = "none";
+      } else {
+        const st = STAGES[state.callId];
+        const cl = state.clients.find(c => c.id === state.clientId) || state.clients[0];
+        const fc = state.activeFlags.length;
+        crumb.style.display = "inline-flex";
+        crumb.innerHTML = `
+          <span class="crumb-sep">·</span>
+          <span class="crumb-text">${esc(st.crumbName)} · ${esc(cl.name.split(" (")[0])}</span>
+          ${fc > 0 ? `<span class="crumb-flag-pill">⚠ ${fc} Client Flag${fc > 1 ? "s" : ""}</span>` : ""}
+        `;
+      }
+      updateTimerUI();
+      renderPrinciples();
+    }
+
+    function switchCallStage(id) {
+      state.callId = id;
+      state.mode = "home";
+      state.pageIdx = 0;
+      state.elapsedSec = 0;
+      stopTimer();
+      render();
+    }
+
+    function goHome() {
+      state.mode = "home";
+      state.pageIdx = 0;
+      state.jumpOpen = false;
+      stopTimer();
+      render();
+    }
+
+    function selectOnboarder(val) {
+      state.onboarderId = val;
+      render();
+    }
+
+    function selectClient(val) {
+      if (val === "__add__") {
+        const name = window.prompt("Client Business Name (from ONYX / Sales Handoff):");
+        if (name && name.trim()) {
+          const newId = "custom_" + Date.now();
+          state.clients.unshift({ id: newId, name: name.trim(), flags: [] });
+          state.clientId = newId;
+          state.activeFlags = [];
+        }
+        render();
+        return;
+      }
+      state.clientId = val;
+      const cl = state.clients.find(c => c.id === val);
+      state.activeFlags = cl ? [...cl.flags] : [];
+      render();
+    }
+
+    function toggleFlag(fid) {
+      if (state.activeFlags.includes(fid)) {
+        state.activeFlags = state.activeFlags.filter(x => x !== fid);
+      } else {
+        state.activeFlags.push(fid);
+      }
+      render();
+    }
+
+    function toggleFlagsDrawer() {
+      state.flagsOpen = !state.flagsOpen;
+      render();
+    }
+
+    function startCall() {
+      state.mode = "active";
+      state.pageIdx = 0;
+      state.elapsedSec = 0;
+      state.whyOpen = true;
+      startTimer();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goPage(idx) {
+      const pages = STAGES[state.callId].pages;
+      if (idx < 0) return;
+      if (idx >= pages.length) {
+        state.mode = "done";
+        state.timerRunning = false;
+        state.jumpOpen = false;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      state.pageIdx = idx;
+      state.jumpOpen = false;
+      if (!state.whyLocked) state.whyOpen = false;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleWhy() {
+      state.whyOpen = !state.whyOpen;
+      render();
+    }
+
+    function toggleWhyLock() {
+      state.whyLocked = !state.whyLocked;
+      if (state.whyLocked) state.whyOpen = true;
+      render();
+    }
+
+    function toggleJumpMenu(e) {
+      if (e) e.stopPropagation();
+      state.jumpOpen = !state.jumpOpen;
+      render();
+    }
+
+    function copySayText(btn) {
+      const el = document.getElementById("activeSayText");
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText);
+      const prev = btn.textContent;
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => (btn.textContent = prev), 1400);
+    }
+
+    function renderHome() {
+      const st = STAGES[state.callId];
+      const ob = ONBOARDERS.find(o => o.id === state.onboarderId) || ONBOARDERS[0];
+      const activeFlagObjs = FLAGS.filter(f => state.activeFlags.includes(f.id));
+
+      return `
+        <section class="preflight-card">
+          <div class="pf-top-row">
+            <div>
+              <div class="pf-eyebrow">30-SECOND PRE-CALL CHECK · ONE PAGE AT A TIME</div>
+              <h1 class="pf-title">${esc(st.heading)} <span>${esc(st.targetText)}</span></h1>
+            </div>
+            <div class="stage-seg" role="group" aria-label="Select Call Stage">
+              <button class="${state.callId === 1 ? "active" : ""}" onclick="switchCallStage(1)">Call #1 · 25–30m</button>
+              <button class="${state.callId === 2 ? "active" : ""}" onclick="switchCallStage(2)">Call #2 · 30m</button>
+              <button class="${state.callId === 3 ? "active" : ""}" onclick="switchCallStage(3)">Call #3 · 20m</button>
+            </div>
+          </div>
+
+          <div class="pf-intro-box">
+            <div><strong>You are about to do a Converts Better onboarding call.</strong></div>
+            <div><strong>Remember – Our delivery tone is Zero Call-Center Energy:</strong> Talk like a calm, sharp business peer — never rushed, never pitchy, and zero fake cheerleader lines like <em>“Super excited to welcome you to the family!”</em> or <em>“You crushed it!”</em>.</div>
+            <div><strong>Keep the call to 25–30 minutes:</strong> Confirm the main basics together, but one of the main aims is to explain <em>why</em> each item matters for Google and AI.</div>
+          </div>
+
+          <div class="pf-selectors-grid">
+            <div class="pf-field">
+              <label for="pfPersonSel">ONBOARDER</label>
+              <select id="pfPersonSel" onchange="selectOnboarder(this.value)">
+                ${ONBOARDERS.map(o => `<option value="${o.id}" ${o.id === state.onboarderId ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="pf-field">
+              <label for="pfClientSel">CLIENT (FROM ONYX / SALES HANDOFF)</label>
+              <select id="pfClientSel" onchange="selectClient(this.value)">
+                ${state.clients.map(c => `<option value="${c.id}" ${c.id === state.clientId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+                <option value="__add__">+ Add New Client…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pf-flags-box">
+            <div class="pf-flags-hdr">
+              <span><strong>Client Handoff Watch-Outs</strong> — injected automatically only on the exact page where needed</span>
+              <button class="edit-flags-btn" onclick="toggleFlagsDrawer()">⚙ Edit Flags (${state.activeFlags.length})</button>
+            </div>
+            <div class="flag-pills-row">
+              ${activeFlagObjs.length
+                ? activeFlagObjs.map(f => `<span class="flag-pill ${f.severity === "danger" ? "danger" : ""}">${esc(f.label)} <span>→ ${esc(f.targetLabel)}</span></span>`).join("")
+                : `<span style="font-size:12.5px;color:var(--forest);font-weight:700;">✓ Clean handoff — zero unusual client watch-outs flagged</span>`
+              }
+            </div>
+            <div class="flags-drawer ${state.flagsOpen ? "open" : ""}">
+              ${FLAGS.map(f => `
+                <label class="flag-chk-lbl">
+                  <input type="checkbox" ${state.activeFlags.includes(f.id) ? "checked" : ""} onchange="toggleFlag('${f.id}')" />
+                  <span>${esc(f.label)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="pf-focus-box">
+            <span class="habit-badge">★ Today's Focus</span>
+            <span>${esc(ob.habit)}</span>
+          </div>
+
+          <div class="pf-start-row">
+            <div class="pf-helper">Safe in-call guide — red <strong>Undo to Home</strong> resets anytime. Press <strong>Enter</strong> to start.</div>
+            <button class="start-call-btn" onclick="startCall()">▶ Start Call — Open Page 1 of ${st.pages.length}</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderActive() {
+      const st = STAGES[state.callId];
+      const pages = st.pages;
+      const p = pages[state.pageIdx];
+      const isLast = state.pageIdx === pages.length - 1;
+
+      const alerts = [];
+      state.activeFlags.forEach(fid => {
+        const fObj = FLAGS.find(x => x.id === fid);
+        if (!fObj) return;
+        const inj = fObj.injections[`${state.callId}:${p.code}`];
+        if (inj) alerts.push({ ...inj, severity: fObj.severity });
+      });
+
+      return `
+        <section class="spotlight-shell">
+          <div class="spotlight-rail">
+            <button class="btn-undo-home" onclick="goHome()">↺ Undo to Home</button>
+            <button class="btn-prev" ${state.pageIdx === 0 ? "disabled" : ""} onclick="goPage(${state.pageIdx - 1})">← Previous</button>
+            <span class="step-counter">Page ${state.pageIdx + 1} of ${pages.length}</span>
+            <div class="rail-segments">
+              ${pages.map((pg, i) => `<button class="rail-seg ${i < state.pageIdx ? "done" : i === state.pageIdx ? "current" : ""}" title="${esc(pg.code + " · " + pg.title)}" onclick="goPage(${i})"></button>`).join("")}
+            </div>
+            <div class="jump-wrap">
+              <button class="btn-jump" onclick="toggleJumpMenu(event)">Jump to Page ▾</button>
+              <div class="jump-menu-pop ${state.jumpOpen ? "open" : ""}">
+                ${pages.map((pg, i) => `
+                  <button class="jump-item ${i === state.pageIdx ? "active" : ""}" onclick="goPage(${i})">
+                    <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                      <span class="jump-code">${esc(pg.code)}</span>
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(pg.title)}</span>
+                    </span>
+                    ${i === state.pageIdx ? `<span style="color:#a16207;font-size:11px;">● Now</span>` : ""}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <article class="spotlight-card">
+            <div class="spotlight-hdr">
+              <div class="spotlight-hdr-left">
+                <span class="spotlight-code">${esc(p.code)}</span>
+                <h2 class="spotlight-title">${esc(p.title)}</h2>
+                <span class="spotlight-sec-pill">${esc(p.sec)}</span>
+              </div>
+              <div class="spotlight-hdr-right">
+                <button class="btn-why ${state.whyOpen ? "" : "off"}" onclick="toggleWhy()" title="Toggle WHY box (Shortcut: W)">WHY</button>
+                <button class="btn-why-lock ${state.whyLocked ? "" : "unlocked"}" onclick="toggleWhyLock()" title="Lock/unlock WHY open across all pages">${state.whyLocked ? "🔒" : "🔓"}</button>
+                <button class="btn-next-step" onclick="goPage(${state.pageIdx + 1})">${isLast ? "Finish Final Page ↵" : "Done — Next Page ↵"}</button>
+              </div>
+            </div>
+
+            <div class="spotlight-body">
+              ${alerts.map(a => `
+                <div class="step-context-lm ${a.severity === "danger" ? "danger" : ""}">
+                  <strong>${esc(a.title)}</strong>
+                  <span>${esc(a.body)}</span>
+                </div>
+              `).join("")}
+
+              ${p.prompt ? `<div class="form-prompt-box">${esc(p.prompt)}</div>` : ""}
+
+              ${p.isStep0 ? `
+                <div style="font-size:14.2px;font-weight:700;color:var(--ink);">${esc(p.introLead)}</div>
+                <ul class="step0-points">
+                  ${p.points.map(pt => `<li>${pt}</li>`).join("")}
+                </ul>
+              ` : ""}
+
+              <div class="why-script-drawer ${state.whyOpen ? "" : "hidden"}">
+                <div class="why-eyebrow">${p.isStep0 ? "NEXT ACTION RIGHT AFTER OPENER" : "WHY WE NEED THIS (GOOGLE & AI REASON)"}</div>
+                ${p.why.map(w => `<p class="why-p">${w}</p>`).join("")}
+              </div>
+
+              <div class="say-box">
+                <div class="say-hdr">
+                  <span class="say-badge">SAY TO CLIENT</span>
+                  <button class="copy-say-btn" onclick="copySayText(this)">Copy Spoken Line</button>
+                </div>
+                <div id="activeSayText" class="say-text">${esc(p.say)}</div>
+              </div>
+
+              ${p.cue ? `<div class="onyx-single-cue">${esc(p.cue)}</div>` : ""}
+            </div>
+          </article>
+        </section>
+      `;
+    }
+
+    function renderDone() {
+      const st = STAGES[state.callId];
+      const cl = state.clients.find(c => c.id === state.clientId) || state.clients[0];
+      const lastPage = st.pages[st.pages.length - 1];
+
+      return `
+        <section class="wrap-complete">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div class="pf-eyebrow">ALL ${st.pages.length} PAGES COMPLETE · ${esc(cl.name)}</div>
+              <h2 style="margin:4px 0 0;font-size:22px;font-weight:800;color:var(--forest-dark);">${esc(st.completeTitle)}</h2>
+            </div>
+            <span class="preview-pill" style="font-family:ui-monospace,monospace;">⏱ ${fmtTime(state.elapsedSec)} / ${st.targetMin}m</span>
+          </div>
+
+          <div class="wc-checklist">
+            ${st.completeChecks.map(chk => `
+              <label class="wc-item">
+                <input type="checkbox" />
+                <span>${esc(chk)}</span>
+              </label>
+            `).join("")}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;">
+            <button class="btn-prev" onclick="state.mode='active';state.pageIdx=${st.pages.length - 1};render();">← Reopen Last Page (${esc(lastPage.code)})</button>
+            <button class="start-call-btn" onclick="goHome()">✓ Finish &amp; Reset for Next Client →</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      updateTopBars();
+      const main = document.getElementById("driverMain");
+      if (state.mode === "home") main.innerHTML = renderHome();
+      else if (state.mode === "active") main.innerHTML = renderActive();
+      else main.innerHTML = renderDone();
+    }
+
+    document.addEventListener("click", () => {
+      if (state.jumpOpen) {
+        state.jumpOpen = false;
+        render();
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (state.mode === "home") {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          startCall();
+        }
+        return;
+      }
+      if (state.mode === "active") {
+        if (e.key === "Enter" || e.key === "ArrowRight") {
+          e.preventDefault();
+          goPage(state.pageIdx + 1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (state.pageIdx > 0) goPage(state.pageIdx - 1);
+        } else if (e.key === "w" || e.key === "W") {
+          e.preventDefault();
+          toggleWhy();
+        } else if (e.key === "j" || e.key === "J") {
+          e.preventDefault();
+          state.jumpOpen = !state.jumpOpen;
+          render();
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
